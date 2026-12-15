@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ripple — a small wave tank</title>
+  <meta name="description" content="A small wave tank in your browser. Drop stones, stir the water, draw reflective walls and place oscillating sources to watch waves interfere, diffract and reflect.">
+  <meta name="theme-color" content="#06121b">
+  <meta property="og:title" content="Ripple — a small wave tank">
+  <meta property="og:description" content="Drop stones, stir the water, draw reflective walls and place oscillating sources. Watch ripples interfere, diffract and reflect.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kasyou.github.io/ripple/">
+  <meta property="og:image" content="https://kasyou.github.io/ripple/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+            <circle cx="16" cy="16" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".85"/>
+            <circle cx="16" cy="16" r="10.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/>
+            <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".24"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Ripple</h1>
+          <p class="tagline">A small wave tank</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="pauseBtn" type="button" aria-pressed="false">
+          <svg class="icon" id="pauseIcon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span id="pauseLabel">Pause</span>
+        </button>
+        <button class="btn" id="clearBtn" type="button">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11.2c1.6-1.5 3.1-1.5 4.7 0s3.1 1.5 4.7 0 2.6-1.3 3.6-.6M4 14.6c1.6-1.5 3.1-1.5 4.7 0s3.1 1.5 4.7 0 2.6-1.3 3.6-.6M12.2 3.2 8.4 7l2.8 2.8 3.8-3.8a1.2 1.2 0 0 0 0-1.7l-1.1-1.1a1.2 1.2 0 0 0-1.7 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Clear water
+        </button>
+        <button class="btn btn-primary" id="saveBtn" type="button">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 14.5v1.2c0 .4.3.8.8.8h11.4c.4 0 .8-.3.8-.8v-1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Save frame
+        </button>
+      </div>
+    </header>
+
+    <main class="studio">
+      <section class="tank-card" aria-label="Wave tank">
+        <div class="tank-stage">
+          <div class="canvas-shell" id="shell">
+            <canvas id="tank" width="1600" height="1000" role="img" aria-label="A simulated water surface with moving ripples, walls and droplet sources"></canvas>
+            <div class="paused-badge" id="pausedBadge" hidden>Paused</div>
+          </div>
+        </div>
+        <div class="tank-meta">
+          <span id="hint">Drop — click to drop a stone, drag to trail droplets</span>
+          <span class="meta-right" id="status">256 × 160 cells</span>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Experiments</span>
+            <span class="section-note" id="presetNote">open water</span>
+          </div>
+          <div class="presets" id="presets" role="group" aria-label="Experiments"></div>
+          <p class="note" id="presetDesc"></p>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Tools</span>
+            <span class="section-note" id="toolNote">click or drag</span>
+          </div>
+          <div class="tool-grid" id="tools" role="group" aria-label="Tank tools">
+            <button type="button" class="tool" data-tool="drop" aria-pressed="true">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6c3 3.9 5.1 6.5 5.1 9.2a5.1 5.1 0 0 1-10.2 0c0-2.7 2.1-5.3 5.1-9.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span>Drop</span>
+            </button>
+            <button type="button" class="tool" data-tool="stir" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.4h8.6a2 2 0 1 0-2-2M3 10h12.2a2 2 0 1 1-2 2M3 13.6h6.4a1.9 1.9 0 1 1-1.9 1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span>Stir</span>
+            </button>
+            <button type="button" class="tool" data-tool="wall" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h6v4.2H3zM11 4.5h6v4.2h-6zM3 11.3h5v4.2H3zM10 11.3h7v4.2h-7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span>Wall</span>
+            </button>
+            <button type="button" class="tool" data-tool="erase" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.2 16.4 3 11.2a1.4 1.4 0 0 1 0-2l6.2-6.2a1.4 1.4 0 0 1 2 0l5 5a1.4 1.4 0 0 1 0 2l-6.4 6.4zM7.6 5.4l6.8 6.8M8.2 16.4h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Erase</span>
+            </button>
+            <button type="button" class="tool" data-tool="source" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="1.9" fill="currentColor"/><circle cx="10" cy="10" r="4.9" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55"/></svg>
+              <span>Source</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Water</span>
+            <span class="section-note">tune the medium</span>
+          </div>
+          <label class="control">
+            <span>Wave speed</span>
+            <input id="speed" type="range" min="50" max="120" value="100" step="1">
+            <output id="speedVal" for="speed">1.00×</output>
+          </label>
+          <label class="control">
+            <span>Damping</span>
+            <input id="damping" type="range" min="0" max="100" value="22" step="1">
+            <output id="dampingVal" for="damping">22</output>
+          </label>
+          <label class="control">
+            <span>Drop size</span>
+            <input id="dropSize" type="range" min="10" max="100" value="42" step="1">
+            <output id="dropSizeVal" for="dropSize">42</output>
+          </label>
+          <div class="palette-row">
+            <span class="mini-label">Water colour</span>
+            <div class="palettes" id="palettes" role="group" aria-label="Water colour"></div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Sources</span>
+            <span class="section-note" id="sourceNote">none placed</span>
+          </div>
+          <label class="control">
+            <span>Frequency</span>
+            <input id="freq" type="range" min="10" max="70" value="30" step="1">
+            <output id="freqVal" for="freq">3.0 Hz</output>
+          </label>
+          <p class="note">Pick the <strong>Source</strong> tool and click the water to place an oscillator; click its dot again to remove it. The frequency applies to every source.</p>
+        </section>
+
+        <div class="panel-foot">
+          <span>256 × 160 grid · 60 Hz physics</span>
+          <span id="footInfo">0 sources · 0 barriers</span>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>Space pause · C clear · 1–5 tools · Everything stays in the browser</span>
+      <a href="https://github.com/Kasyou/ripple" aria-label="Ripple on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8a7.2 7.2 0 0 0-2.3 14c.4.1.5-.1.5-.3v-1.2c-2 .4-2.4-.9-2.4-.9-.3-.8-.8-1-.8-1-.7-.4 0-.4 0-.4.8 0 1.2.8 1.2.8.7 1.1 1.8.8 2.2.6.1-.5.3-.8.5-1-1.6-.2-3.3-.8-3.3-3.6 0-.8.3-1.4.8-2 0-.1-.4-1 .1-2 0 0 .6-.2 2 .8a7 7 0 0 1 3.7 0c1.4-1 2-.8 2-.8.5 1 .1 1.9.1 2 .5.6.8 1.2.8 2 0 2.8-1.7 3.4-3.3 3.6.3.2.5.7.5 1.4v2c0 .2.1.4.5.3A7.2 7.2 0 0 0 8 .8z"/></svg>
+      </a>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript>Ripple simulates a shallow water surface in your browser. Please enable JavaScript.</noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
